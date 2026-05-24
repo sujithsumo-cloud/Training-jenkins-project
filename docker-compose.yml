@@ -1,0 +1,12 @@
+services:
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jenkins-docker-ec2-cicd:latest
+    container_name: fastapi_cicd_app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+    restart: always
