@@ -12,7 +12,7 @@ app = FastAPI(
 @app.get("/")
 def home():
     return {
-        "message": "Application deployed successfully using Jenkins + Docker + EC2",
+        "message": "this is my training project",
         "status": "running",
         "environment": os.getenv("APP_ENV", "development"),
         "hostname": socket.gethostname()
