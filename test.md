@@ -146,71 +146,32 @@ Supporting components running on EC2 include:
 
 # 6. High-Level Architecture
 
+The architecture follows an event-driven operational model in which
+CloudWatch detects incidents, Lambda decides the required response,
+Systems Manager performs controlled EC2 operations, and SNS provides
+operational notifications.
+
 ```mermaid
-flowchart TB
+flowchart LR
 
-    USER["User / Browser"]
+    EC2["EC2<br/>HTTPD Workload"]
 
-    subgraph AWS["AWS Cloud"]
+    CW["CloudWatch<br/>Monitoring & Alarms"]
 
-        VPC["Amazon VPC<br/>Network Foundation"]
+    LAMBDA["Lambda<br/>Decision & Automation"]
 
-        subgraph EC2["Amazon EC2"]
-            HTTPD["Apache HTTPD"]
-            CWA["CloudWatch Agent"]
-            SSMA["SSM Agent"]
-        end
+    SSM["Systems Manager<br/>Remediation / Diagnosis"]
 
-        subgraph CW["Amazon CloudWatch"]
-            P1["P1<br/>NOC-cloudops-automate"]
-            P2["P2<br/>cpu alert"]
-        end
+    SNS["SNS<br/>Notification"]
 
-        LAMBDA["AWS Lambda<br/>Incident Classification<br/>& Orchestration"]
+    OPS["CloudOps<br/>Engineer"]
 
-        GATE{"Actionable<br/>Alarm Gate"}
-
-        SSM["AWS Systems Manager<br/>Run Command"]
-
-        SNS["Amazon SNS<br/>Notification / Escalation"]
-
-        IAM["AWS IAM<br/>Access Control"]
-
-    end
-
-    OPS["CloudOps Engineer"]
-
-    USER --> VPC
-    VPC --> EC2
-
-    HTTPD --> CWA
-    CWA --> CW
-
-    EC2 --> CW
-
-    CW --> P1
-    CW --> P2
-
-    P1 -->|Direct Alarm Event| LAMBDA
-    P2 -->|Alarm Event| LAMBDA
-
-    LAMBDA --> GATE
-
-    GATE -->|P1| SSM
-    GATE -->|P2| SSM
-    GATE -->|Unknown| IGNORE["Ignore"]
-
-    SSM --> SSMA
-    SSMA --> EC2
-
-    LAMBDA --> SNS
+    EC2 -->|Metrics| CW
+    CW -->|Alarm Event| LAMBDA
+    LAMBDA -->|Approved Action| SSM
+    SSM -->|Run Command| EC2
+    LAMBDA -->|Status / Escalation| SNS
     SNS --> OPS
-
-    IAM -.-> LAMBDA
-    IAM -.-> EC2
-    IAM -.-> SSM
-    IAM -.-> SNS
-```
 
 ---
 
